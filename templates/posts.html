@@ -1,0 +1,1126 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>JobPlatform — Posts</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+      body {
+        font-family: 'Poppins', sans-serif;
+        background: #f0f4f9;
+        padding-top: 80px;
+      }
+      .container {
+        max-width: 900px;
+      }
+      
+      /* Responsive container */
+      @media (max-width: 768px) {
+        body {
+          padding-top: 60px;
+          padding-bottom: 70px;
+          overflow-x: hidden;
+        }
+        .container {
+          padding: 0 10px;
+          max-width: 100%;
+        }
+        .post-card {
+          padding: 12px;
+          margin-bottom: 12px;
+          border-radius: 12px;
+        }
+        .user-info {
+          font-size: 14px;
+        }
+        .post-content {
+          font-size: 14px;
+        }
+        .post-actions {
+          flex-wrap: wrap;
+          gap: 8px;
+        }
+        .post-actions .action-btn {
+          padding: 6px 10px;
+          font-size: 13px;
+        }
+        .comment-bubble {
+          max-width: 85%;
+        }
+        .comment-item {
+          gap: 6px;
+        }
+        .comment-avatar {
+          width: 28px;
+          height: 28px;
+          font-size: 11px;
+        }
+        .comment-bubble .comment-text {
+          font-size: 13px;
+        }
+        .comment-meta {
+          font-size: 11px;
+        }
+        .mobile-actions {
+          display: flex !important;
+        }
+        
+        /* Mobile header styling */
+        .top-nav {
+          position: fixed !important;
+          top: 0;
+          left: 0;
+          right: 0;
+          z-index: 1030;
+          background: white;
+          box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        /* Mobile bottom navigation */
+        .mobile-bottom-nav {
+          display: flex !important;
+          position: fixed;
+          bottom: 0;
+          left: 0;
+          right: 0;
+          background: white;
+          box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+          z-index: 1030;
+          padding: 8px 0;
+        }
+        
+        .mobile-bottom-nav .nav-link {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          font-size: 11px;
+          color: #666;
+          padding: 5px 10px;
+        }
+        
+        .mobile-bottom-nav .nav-link i {
+          font-size: 20px;
+          margin-bottom: 2px;
+        }
+        
+        .mobile-bottom-nav .nav-link.active {
+          color: #0d6efd;
+        }
+        
+        /* Hide desktop elements on mobile */
+        .desktop-home-btn {
+          display: none !important;
+        }
+      }
+
+      @media (max-width: 480px) {
+        body {
+          padding-top: 60px;
+        }
+        .container {
+          padding: 0 8px;
+        }
+        .post-card {
+          padding: 10px;
+          border-radius: 10px;
+        }
+        .user-icon {
+          width: 35px;
+          height: 35px;
+          font-size: 14px;
+        }
+        .post-content {
+          font-size: 13px;
+        }
+        .post-image img {
+          border-radius: 8px;
+        }
+        .comment-bubble {
+          max-width: 80%;
+          padding: 6px 10px;
+        }
+      }
+
+      .post-card {
+        font-family: 'Poppins', sans-serif;
+        background: #f0f4f9;
+        padding-top: 80px;
+      }
+      .container {
+        max-width: 900px;
+      }
+      .post-card {
+        background: #fff;
+        border-radius: 16px;
+        padding: 20px;
+        margin-bottom: 20px;
+        box-shadow: 0 4px 18px rgba(0,0,0,.08);
+      }
+      .user-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: #0d6efd;
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+      }
+      .btn-pill { border-radius: 50px; }
+      .active-btn { background: #0d6efd !important; color: #fff !important; border-color: #0d6efd !important; }
+      .inactive-btn { background: #e0e0e0 !important; color: #555 !important; border-color: #e0e0e0 !important; }
+      .btn-home { border-radius: 50px; padding: 8px 20px; font-weight: 500; }
+      
+      /* Mobile bottom navigation - hidden on desktop */
+      .mobile-bottom-nav {
+        display: none;
+      }
+      
+      /* Desktop home button - hidden on mobile */
+      .desktop-home-btn {
+        display: inline-flex;
+      }
+
+      /* Action buttons */
+      .post-actions { display:flex; gap:10px; align-items:center; margin-top:12px; }
+      .post-actions .action-btn { border-radius: 8px; padding:8px 12px; cursor:pointer; border:1px solid #e6e6e6; background:#fafafa; }
+      .post-actions .action-btn .fa { margin-right:6px; }
+      .like-count { font-weight:600; margin-left:6px; }
+
+      /* Comment section */
+      .comment-section { margin-top:12px; display:none; }
+
+      /* Facebook-style comment */
+      .comment-item {
+        display:flex; gap:8px; margin-bottom:10px; align-items:flex-start;
+      }
+      .comment-avatar {
+        width:32px; height:32px; border-radius:50%; background:#0d6efd;
+        color:#fff; font-weight:700; display:flex; align-items:center;
+        justify-content:center; font-size:13px; flex-shrink:0;
+      }
+      .comment-avatar img { width:32px; height:32px; border-radius:50%; object-fit:cover; }
+      .comment-bubble {
+        background:#f0f2f5; border-radius:12px; padding:8px 12px;
+        max-width:100%; flex:1; position:relative;
+      }
+      .comment-bubble .comment-author { font-weight:600; font-size:13px; margin-bottom:2px; }
+      .comment-bubble .comment-text { font-size:14px; word-break:break-word; }
+      .comment-bubble .comment-edit-input {
+        width:100%; border:none; background:transparent; font-size:14px;
+        outline:none; resize:none;
+      }
+      .comment-meta {
+        display:flex; gap:12px; margin-top:4px; font-size:12px;
+        color:#65676b; align-items:center; padding-left:4px;
+      }
+      .comment-meta .c-action {
+        cursor:pointer; font-weight:600; transition:color .15s;
+      }
+      .comment-meta .c-action:hover { color:#0d6efd; }
+      .comment-meta .c-like-btn.c-liked { color:#0d6efd; }
+      .comment-meta .c-like-count { font-weight:400; }
+      .comment-input-row { display:flex; gap:8px; align-items:center; margin-top:8px; }
+      .comment-input-row .comment-avatar { width:32px; height:32px; flex-shrink:0; }
+      .comment-input-row .comment-input-wrap {
+        flex:1; background:#f0f2f5; border-radius:20px; padding:8px 14px;
+        display:flex; align-items:center; gap:8px;
+      }
+      .comment-input-row .comment-input {
+        flex:1; border:none; background:transparent; outline:none; font-size:14px;
+      }
+      .comment-input-row .send-btn {
+        border:none; background:transparent; color:#0d6efd; font-size:16px; cursor:pointer;
+        padding:0; line-height:1;
+      }
+      .comment-input-row .send-btn:disabled { color:#ccc; cursor:default; }
+
+      /* ---------- Three-dot post menu ---------- */
+      .post-menu-wrap { position:relative; margin-left:auto; }
+      .post-menu-btn {
+        border:none; background:transparent; font-size:20px; cursor:pointer;
+        color:#65676b; line-height:1; padding:4px 8px; border-radius:6px;
+      }
+      .post-menu-btn:hover { background:#f0f2f5; }
+      .post-menu-dropdown {
+        display:none; position:absolute; right:0; top:32px; background:#fff;
+        border-radius:10px; box-shadow:0 4px 20px rgba(0,0,0,.15);
+        min-width:150px; z-index:100; overflow:hidden;
+      }
+      .post-menu-dropdown.open { display:block; }
+      .post-menu-dropdown button {
+        display:flex; align-items:center; gap:10px; width:100%;
+        border:none; background:transparent; padding:11px 16px; font-size:14px;
+        cursor:pointer; text-align:left;
+      }
+      .post-menu-dropdown button:hover { background:#f0f2f5; }
+      .post-menu-dropdown .del-btn { color:#e74c3c; }
+
+      /* ---------- Facebook-style Image Grid ---------- */
+      .post-images { width:100%; margin-top:12px; display:grid; gap:6px; }
+      /* Single image: show it fully (no cropping) with a max cap */
+      .post-images.single { grid-template-columns: 1fr; }
+      .post-images.single .img-wrap { border-radius:8px; overflow:hidden; background:#000; }
+      .post-images.single img {
+        width:100%; height:auto; max-height:680px;
+        object-fit: contain !important;
+      }
+      /* Multi-image grids: fixed height, cover-cropped for uniform look */
+      .post-images.two { grid-template-columns: 1fr 1fr; grid-auto-rows: 280px; }
+      .post-images.three {
+        grid-template-columns: 2fr 1fr;
+        grid-auto-rows: 260px;
+        gap:6px;
+      }
+      .post-images.three .right { display:flex; flex-direction:column; gap:6px; }
+      .post-images.four {
+        grid-template-columns: 2fr 1fr;
+        grid-auto-rows: 130px;
+        gap:6px;
+      }
+      .post-images.four .right { display:flex; flex-direction:column; gap:6px; }
+      .post-images.more {
+        grid-template-columns: 2fr 1fr;
+        grid-auto-rows: 130px;
+        gap:6px;
+      }
+      .post-images.more .right { display:flex; flex-direction:column; gap:6px; }
+
+      .post-images .img-wrap {
+        position: relative;
+        overflow: hidden;
+        border-radius: 8px;
+      }
+      .post-images img {
+        width:100%;
+        height:100%;
+        object-fit: cover;
+        display:block;
+        cursor:pointer;
+        transition: transform 0.3s ease;
+      }
+      .post-images img:hover { transform: scale(1.05); }
+
+      .more-overlay {
+        position:absolute; inset:0;
+        display:flex; align-items:center; justify-content:center;
+        background: rgba(0,0,0,0.45); color:#fff; font-size:28px;
+        font-weight:700; border-radius:8px; cursor:pointer;
+      }
+
+      @media (max-width:720px) {
+        .post-images.two, .post-images.three, .post-images.four, .post-images.more {
+          grid-template-columns: 1fr;
+          grid-auto-rows: auto;
+        }
+        .post-images.three .right, .post-images.four .right, .post-images.more .right {
+          flex-direction: row; gap:6px;
+        }
+      }
+
+      /* ---------- Lightbox ---------- */
+      .lightbox {
+        position: fixed; inset:0; background: rgba(0,0,0,0.85); display:none;
+        align-items:center; justify-content:center; z-index:1050; padding:20px;
+      }
+      .lightbox.active { display:flex; }
+      .lightbox-content { max-width:1100px; width:100%; color:#fff; text-align:center; }
+      .lightbox-img { max-height:70vh; width:auto; max-width:100%; object-fit:contain; border-radius:6px; }
+      .lightbox-controls { margin-top:12px; display:flex; gap:10px; align-items:center; justify-content:center; }
+      .lightbox-controls button { min-width:140px; }
+
+      /* Navbar adjustments so content doesn't hide behind it */
+      .top-nav { position: fixed; top: 0; left:0; right:0; z-index:1100; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+      .top-nav .container { max-width: 900px; }
+      .notif-badge { font-size: 12px; transform: translateY(-2px); }
+
+      /*Like adjustment*/
+      .like-btn {
+        transition: background-color 0.2s ease, color 0.2s ease;
+      }
+      .like-btn.liked,
+      .like-btn.liked i,
+      .like-btn.liked span {
+        color: white !important;
+        background-color: #28a745; /* green */
+      }
+      .like-btn.liked span {
+        background-color: transparent;
+      }
+
+    </style>
+  </head>
+
+  <body>
+    <!-- Top Navbar with Notification -->
+    <nav class="top-nav">
+      <div class="container d-flex align-items-center justify-content-between py-2">
+        <div class="d-flex align-items-center gap-3">
+          <a href="{{ url_for('home') }}" class="text-decoration-none d-flex align-items-center gap-2">
+            <i class="fas fa-briefcase" style="font-size:20px;color:#0d6efd;"></i>
+            <strong style="color:#0d6efd">JobPlatform</strong>
+          </a>
+        </div>
+
+        <div class="d-flex align-items-center gap-2">
+          <!-- Notification Bell + Dropdown -->
+          <div class="nav-item dropdown d-flex align-items-center gap-1">
+            <!-- Bell icon: click goes to notifications page -->
+            <a href="/notifications_page" class="text-dark text-decoration-none" style="line-height:1;" title="Notifications">
+              <i class="fas fa-bell fs-5"></i>
+            </a>
+            <!-- Badge + dropdown toggle -->
+            <a class="nav-link p-0 text-dark d-flex align-items-center gap-1" href="#" id="notifDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+              <span id="notif-count" class="badge bg-danger rounded-pill notif-badge">0</span>
+              <i class="fas fa-caret-down" style="font-size:11px;color:#555;"></i>
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="notifDropdown" id="notif-list" style="min-width:300px;">
+              <li><span class="dropdown-item text-muted">Loading notifications...</span></li>
+            </ul>
+          </div>
+
+          <!-- Go to Home button -->
+          <a href="{{ url_for('home') }}" class="btn btn-primary btn-home d-none d-md-inline-flex">
+            <i class="fas fa-home me-2"></i> Go to Home
+          </a>
+        </div>
+      </div>
+    </nav>
+
+    <div class="container" style="padding-top:18px;">
+      <!-- For small screens show Go to Home under navbar -->
+      <div class="d-flex justify-content-end mb-4 d-md-none">
+        <a href="{{ url_for('home') }}" class="btn btn-primary btn-home">
+          <i class="fas fa-home me-2"></i> Go to Home
+        </a>
+      </div>
+
+      <!-- Tabs -->
+      <div class="d-flex justify-content-center mb-4 gap-2">
+        <button id="userPostsBtn" class="btn btn-pill active-btn">Your Posts</button>
+        <button id="allPostsBtn" class="btn btn-pill inactive-btn">Posts</button>
+      </div>
+
+      <!-- Posts Container -->
+      <div id="postsContainer"></div>
+    </div>
+
+    <!-- Mobile Bottom Navigation (visible only on mobile) -->
+    <div class="mobile-bottom-nav d-none">
+      <a class="nav-link" href="{{ url_for('home') }}">
+        <i class="fa-solid fa-house"></i>
+        <span>Home</span>
+      </a>
+      <a class="nav-link" href="{{ url_for('jobs_home') }}">
+        <i class="fa-solid fa-briefcase"></i>
+        <span>Jobs</span>
+      </a>
+      <a class="nav-link active" href="{{ url_for('post_page') }}">
+        <i class="fa-solid fa-plus-square"></i>
+        <span>Post</span>
+      </a>
+      <a class="nav-link" href="{{ url_for('notifications_page') }}">
+        <i class="fa-solid fa-bell"></i>
+        <span>Alerts</span>
+      </a>
+      <a class="nav-link" href="{{ url_for('profile') }}">
+        <i class="fa-solid fa-user"></i>
+        <span>Profile</span>
+      </a>
+    </div>
+
+    <!-- Lightbox -->
+    <div id="globalLightbox" class="lightbox" aria-hidden="true">
+      <div class="lightbox-content">
+        <img id="lbImage" class="lightbox-img" alt="Preview">
+        <div class="lightbox-controls">
+          <button id="lbPrev" class="btn btn-outline-light btn-sm">Prev</button>
+          <button id="lbNext" class="btn btn-outline-light btn-sm">Next</button>
+          <button id="lbBack" class="btn btn-light">Back to posts</button>
+        </div>
+      </div>
+    </div>
+
+    <audio id="likeSound" src="/static/sounds/click.mp3" preload="auto"></audio>
+
+    <script type="text/javascript">
+      const userPostsData = JSON.parse(`{{ user_posts | tojson | safe }}`);
+      const allPostsData = JSON.parse(`{{ all_posts | tojson | safe }}`);
+
+      // Build images HTML (Facebook-style layout)
+      function buildImagesHtml(images) {
+        if (!images || images.length===0) return '';
+        const n = images.length;
+
+        function imgTag(src, idx) {
+          return `<div class="img-wrap">
+                    <img src="${src}" alt="image" data-index="${idx}">
+                  </div>`;
+        }
+
+        if (n===1) return `<div class="post-images single">${imgTag(images[0],0)}</div>`;
+        if (n===2) return `<div class="post-images two">${imgTag(images[0],0)}${imgTag(images[1],1)}</div>`;
+        if (n===3) return `<div class="post-images three">
+                             <div class="left img-wrap">${imgTag(images[0],0)}</div>
+                             <div class="right">${imgTag(images[1],1)}${imgTag(images[2],2)}</div>
+                           </div>`;
+        if (n===4) return `<div class="post-images four">
+                             <div class="left img-wrap">${imgTag(images[0],0)}</div>
+                             <div class="right">${imgTag(images[1],1)}${imgTag(images[2],2)}${imgTag(images[3],3)}</div>
+                           </div>`;
+
+        const firstFour = images.slice(0,4);
+        const extra = n-4;
+        return `<div class="post-images more">
+                  <div class="left img-wrap">${imgTag(firstFour[0],0)}</div>
+                  <div class="right">
+                    ${imgTag(firstFour[1],1)}${imgTag(firstFour[2],2)}
+                    <div class="img-wrap" style="position:relative;">
+                      ${imgTag(firstFour[3],3)}
+                      ${extra>0? `<div class="more-overlay" data-index="3">+${extra}</div>`: ''}
+                    </div>
+                  </div>
+                </div>`;
+      }
+
+      // Render posts
+      function renderPosts(posts) {
+        const container = document.getElementById('postsContainer');
+        container.innerHTML='';
+        if (!posts || posts.length===0) {
+          container.innerHTML='<p class="text-center text-muted">No posts available.</p>';
+          return;
+        }
+
+        posts.forEach(p=>{
+          const images = (p.images && p.images.length) 
+              ? p.images.map(img => img.startsWith('/static/') ? img : '/static/uploads/' + img)
+              : (p.image ? (p.image.startsWith('/static/') ? [p.image] : ['/static/uploads/' + p.image]) : []);
+
+          const imagesHtml = buildImagesHtml(images);
+
+          const userPhotoHtml = p.user_photo
+            ? `<img src="/static/uploads/${p.user_photo}" class="rounded-circle" style="width:40px;height:40px;">`
+            : `<div class="user-icon rounded-circle" style="width:40px;height:40px;">${(p.user_name&&p.user_name[0])?p.user_name[0].toUpperCase():'Y'}</div>`;
+
+          const card = document.createElement('div');
+          card.className='post-card';
+          card.id = `post-${p.id}`;
+          card.dataset.postId = p.id || '';
+          card.dataset.imageFilenames = JSON.stringify(p.image_filenames || []);
+          card.innerHTML=`
+            <div class="d-flex align-items-center gap-2 mb-2">
+              ${userPhotoHtml}
+              <strong>${p.user_name||'Y'}</strong>
+              ${p.is_mine ? `
+              <div class="post-menu-wrap ms-auto">
+                <button class="post-menu-btn" title="Options">&#8942;</button>
+                <div class="post-menu-dropdown">
+                  <button class="edit-post-btn"><i class="fa-regular fa-pen-to-square"></i> Edit post</button>
+                  <button class="del-btn delete-post-btn"><i class="fa-regular fa-trash-can"></i> Delete post</button>
+                </div>
+              </div>` : ''}
+            </div>
+            <div class="post-content mb-2">${p.content||''}</div>
+            ${imagesHtml}
+
+            <!-- Like / Comment / Share buttons -->
+            <div class="post-actions">
+              <button class="action-btn like-btn${p.liked_by_me ? ' liked' : ''}" data-post-id="${p.id||''}" style="${p.liked_by_me ? 'background-color:#28a745;color:white;' : ''}">
+                  <i class="${p.liked_by_me ? 'fa-solid' : 'fa-regular'} fa-thumbs-up"></i> Like <span class="like-count">${p.likes || 0}</span>
+              </button>
+
+              <button class="action-btn comment-btn" data-post-id="${p.id||''}">
+                  <i class="fa-regular fa-comment"></i> Comment (<span class="comment-count">${p.comment_count || 0}</span>)
+              </button>
+
+              <button class="action-btn share-btn" data-post-id="${p.id||''}" data-post-link="${p.link||('#/post/'+(p.id||''))}">
+                  <i class="fa-solid fa-share"></i> Share
+              </button>
+            </div>
+
+
+            <!-- Facebook-style Comment section -->
+            <div class="comment-section">
+              <div class="comments-list mb-2"></div>
+              <div class="comment-input-row">
+                <div class="comment-avatar comment-self-avatar">
+                  <span class="comment-self-initial">Y</span>
+                </div>
+                <div class="comment-input-wrap">
+                  <input type="text" class="comment-input" placeholder="Write a comment...">
+                  <button class="send-btn post-comment-btn" disabled title="Send">
+                    <i class="fa-solid fa-paper-plane"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          `;
+
+            const commentsList = card.querySelector('.comments-list');
+            loadComments(p.id, commentsList);
+
+
+          container.appendChild(card);
+
+          // 🟩 Attach lightbox event listeners (kept exactly as before)
+          setTimeout(() => {
+            const imgs = card.querySelectorAll('.post-images img');
+            const overlay = card.querySelector('.more-overlay');
+            imgs.forEach(img => {
+              img.addEventListener('click', () => {
+                const imagesArr = Array.from(imgs).map(i => i.src);
+                const index = parseInt(img.dataset.index);
+                openLightbox(imagesArr, index);
+              });
+            });
+            if (overlay) {
+              overlay.addEventListener('click', () => {
+                const imagesArr = Array.from(imgs).map(i => i.src);
+                const index = parseInt(overlay.dataset.index);
+                openLightbox(imagesArr, index);
+              });
+            }
+          }, 0);
+
+          // Attach action handlers
+          attachActionHandlers(card);
+        });
+      }
+
+      // Build a single comment DOM element (Facebook-style)
+      function buildCommentEl(c, postId) {
+        const el = document.createElement('div');
+        el.className = 'comment-item';
+        el.dataset.commentId = c.id;
+
+        const avatarHtml = c.user_photo
+          ? `<img src="/static/uploads/${c.user_photo}" alt="">`
+          : `<span>${(c.user_name||'?')[0].toUpperCase()}</span>`;
+
+        el.innerHTML = `
+          <div class="comment-avatar">${avatarHtml}</div>
+          <div style="flex:1">
+            <div class="comment-bubble">
+              <div class="comment-author">${c.user_name||'User'}</div>
+              <div class="comment-text">${c.content}</div>
+            </div>
+            <div class="comment-meta">
+              <span class="c-action c-like-btn${c.liked_by_me?' c-liked':''}" data-comment-id="${c.id}">
+                ${c.liked_by_me?'❤️ Liked':'Like'}
+              </span>
+              <span class="c-like-count">${c.likes>0?c.likes+' '+( c.likes===1?'like':'likes'):''}</span>
+              ${c.is_mine ? `<span class="c-action c-edit-btn" data-comment-id="${c.id}">Edit</span>` : ''}
+              ${c.is_mine ? `<span class="c-action c-delete-btn" data-comment-id="${c.id}" style="color:#e74c3c">Delete</span>` : ''}
+            </div>
+          </div>
+        `;
+
+        // Like comment
+        el.querySelector('.c-like-btn').addEventListener('click', async function() {
+          const res = await fetch(`/like_comment/${c.id}`, {method:'POST'});
+          const d = await res.json();
+          if (d.success) {
+            this.classList.toggle('c-liked', d.liked);
+            this.textContent = d.liked ? '❤️ Liked' : 'Like';
+            el.querySelector('.c-like-count').textContent = d.likes>0 ? d.likes+' '+(d.likes===1?'like':'likes') : '';
+          }
+        });
+
+        // Edit comment
+        const editBtn = el.querySelector('.c-edit-btn');
+        if (editBtn) {
+          editBtn.addEventListener('click', () => {
+            const bubble = el.querySelector('.comment-bubble');
+            const textEl = bubble.querySelector('.comment-text');
+            const currentText = textEl.textContent;
+            textEl.innerHTML = `<textarea class="comment-edit-input" rows="2">${currentText}</textarea>
+              <div style="display:flex;gap:6px;margin-top:4px;">
+                <button class="btn btn-sm btn-primary save-edit-btn" style="font-size:12px;padding:2px 10px;">Save</button>
+                <button class="btn btn-sm btn-secondary cancel-edit-btn" style="font-size:12px;padding:2px 10px;">Cancel</button>
+              </div>`;
+            textEl.querySelector('.save-edit-btn').addEventListener('click', async () => {
+              const newText = textEl.querySelector('.comment-edit-input').value.trim();
+              if (!newText) return;
+              const fd = new FormData(); fd.append('content', newText);
+              const r = await fetch(`/edit_comment/${c.id}`, {method:'POST', body:fd});
+              const rd = await r.json();
+              if (rd.success) { textEl.innerHTML = rd.content; c.content = rd.content; }
+            });
+            textEl.querySelector('.cancel-edit-btn').addEventListener('click', () => {
+              textEl.innerHTML = currentText;
+            });
+          });
+        }
+
+        // Delete comment
+        const delBtn = el.querySelector('.c-delete-btn');
+        if (delBtn) {
+          delBtn.addEventListener('click', async () => {
+            if (!confirm('Delete this comment?')) return;
+            const r = await fetch(`/delete_comment/${c.id}`, {method:'POST'});
+            const rd = await r.json();
+            if (rd.success) {
+              el.remove();
+              // update count badge
+              const card = el.closest('.post-card') || document.querySelector(`[data-post-id="${postId}"]`);
+              if (card) {
+                const cc = card.querySelector('.comment-count');
+                if (cc) cc.textContent = Math.max(0, parseInt(cc.textContent||'0')-1);
+              }
+            }
+          });
+        }
+
+        return el;
+      }
+
+      async function loadComments(postId, commentsList) {
+        try {
+          const res = await fetch(`/get_comments/${postId}`);
+          const data = await res.json();
+          if (data.success && data.comments) {
+            commentsList.innerHTML = '';
+            const card = commentsList.closest('.post-card');
+            const commentCount = card && card.querySelector('.comment-count');
+            if (commentCount) commentCount.textContent = data.comments.length;
+
+            // Set self avatar initial for the input row
+            const selfInitialEl = card && card.querySelector('.comment-self-initial');
+            if (selfInitialEl && data.current_user_initial) {
+              selfInitialEl.textContent = data.current_user_initial;
+            }
+
+            data.comments.forEach(c => {
+              commentsList.appendChild(buildCommentEl(c, postId));
+            });
+          }
+        } catch (err) {
+            console.error(err);
+        }
+      }
+
+
+      // Attach event handlers for like/comment/share on a card element
+      function attachActionHandlers(card) {
+        const postId = card.dataset.postId;
+
+        // Like
+        const likeBtn = card.querySelector('.like-btn');
+        if (likeBtn) {
+          likeBtn.addEventListener('click', async () => {
+            const sound = document.getElementById('likeSound');
+            const icon = likeBtn.querySelector('i');
+            const countSpan = likeBtn.querySelector('.like-count');
+            const prev = parseInt(countSpan.textContent || '0', 10);
+
+            try {
+                const res = await fetch(`/like_post/${postId}`, { method: 'POST' });
+                const data = await res.json();
+
+                if (data.success) {
+                    countSpan.textContent = data.likes;
+
+                    if (data.liked) {
+                            likeBtn.classList.add('liked');
+                            likeBtn.style.backgroundColor = '#28a745';
+                            likeBtn.style.color = 'white';
+                            icon.classList.remove('fa-regular');
+                            icon.classList.add('fa-solid');
+                            if (sound) sound.currentTime = 0, sound.play().catch(()=>{});
+                        } else {
+                            likeBtn.classList.remove('liked');
+                            likeBtn.style.backgroundColor = '';
+                            likeBtn.style.color = '';
+                            icon.classList.remove('fa-solid');
+                            icon.classList.add('fa-regular');
+                        }
+                } else {
+                    countSpan.textContent = prev; // revert
+                    console.error('Like failed', data);
+                }
+            } catch (err) {
+                countSpan.textContent = prev; // revert
+                console.error(err);
+            }
+          });
+        }
+
+        // Comment toggle & posting
+        const commentBtn = card.querySelector('.comment-btn');
+        const commentSection = card.querySelector('.comment-section');
+        const commentInput = card.querySelector('.comment-input');
+        const postCommentBtn = card.querySelector('.post-comment-btn');
+        const commentsList = card.querySelector('.comments-list');
+
+        if (commentBtn && commentSection) {
+          commentBtn.addEventListener('click', () => {
+            const open = commentSection.style.display === 'block';
+            commentSection.style.display = open ? 'none' : 'block';
+            if (!open) commentInput && commentInput.focus();
+          });
+        }
+
+        // Enable/disable send button based on input
+        if (commentInput && postCommentBtn) {
+          commentInput.addEventListener('input', () => {
+            postCommentBtn.disabled = !commentInput.value.trim();
+          });
+          commentInput.addEventListener('keydown', e => {
+            if (e.key === 'Enter' && !e.shiftKey && commentInput.value.trim()) {
+              e.preventDefault();
+              postCommentBtn.click();
+            }
+          });
+        }
+
+        if (postCommentBtn) {
+          postCommentBtn.addEventListener('click', async () => {
+            const text = (commentInput.value || '').trim();
+            if (!text) return;
+
+            try {
+                const formData = new FormData();
+                formData.append('content', text);
+
+                const res = await fetch(`/comment_post/${postId}`, {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await res.json();
+
+                if(data.success) {
+                    // build a fresh comment object and render it
+                    const newComment = data.comment;
+                    newComment.is_mine = true;
+                    newComment.likes = 0;
+                    newComment.liked_by_me = false;
+                    newComment.user_photo = '';
+                    commentsList.appendChild(buildCommentEl(newComment, postId));
+                    commentInput.value = '';
+                    postCommentBtn.disabled = true;
+                    // update count
+                    const cc = card.querySelector('.comment-count');
+                    if (cc) cc.textContent = parseInt(cc.textContent||'0') + 1;
+                    fetchNotifications(); // notify post owner
+                } else {
+                    console.error('Comment error', data);
+                }
+            } catch (err) {
+                console.error(err);
+            }
+          });
+        }
+
+        // Share
+        const shareBtn = card.querySelector('.share-btn');
+        if (shareBtn) {
+          shareBtn.addEventListener('click', async () => {
+            const link = shareBtn.dataset.postLink || (window.location.origin + '/post/' + postId);
+            if (navigator.share) {
+              try {
+                await navigator.share({ title: 'Check this post', url: link });
+                await fetch(`/share_post/${postId}`, { method: 'POST' });
+                fetchNotifications();
+              } catch (err) {
+                console.error(err);
+              }
+            } else {
+              try {
+                await navigator.clipboard.writeText(link);
+                const original = shareBtn.innerHTML;
+                shareBtn.innerHTML = '<i class="fa-solid fa-check"></i> Copied';
+                setTimeout(()=> shareBtn.innerHTML = original, 1800);
+                await fetch(`/share_post/${postId}`, { method: 'POST' });
+                fetchNotifications();
+              } catch (err) {
+                console.error('Copy failed', err);
+                alert('Copy failed. Link: ' + link);
+              }
+            }
+          });
+        }
+
+        // Three-dot post menu (edit / delete)
+        const menuBtn = card.querySelector('.post-menu-btn');
+        const menuDrop = card.querySelector('.post-menu-dropdown');
+        if (menuBtn && menuDrop) {
+          menuBtn.addEventListener('click', e => {
+            e.stopPropagation();
+            menuDrop.classList.toggle('open');
+          });
+          document.addEventListener('click', () => menuDrop.classList.remove('open'), { once: false });
+        }
+
+        const editPostBtn = card.querySelector('.edit-post-btn');
+        if (editPostBtn) {
+          editPostBtn.addEventListener('click', () => {
+            menuDrop && menuDrop.classList.remove('open');
+
+            const contentEl = card.querySelector('.post-content');
+            const imagesArea = card.querySelector('.post-images');
+            const currentText = contentEl.textContent;
+            let keepFilenames = [];
+            try { keepFilenames = JSON.parse(card.dataset.imageFilenames || '[]'); } catch(e){}
+
+            // Build editable image thumbnails
+            let thumbsHtml = keepFilenames.map((fn, i) =>
+              `<div style="position:relative;display:inline-block;margin:4px;" data-fn="${fn}">
+                <img src="/static/uploads/${fn}" style="width:80px;height:80px;object-fit:cover;border-radius:8px;">
+                <button type="button" class="remove-img-btn" data-idx="${i}"
+                  style="position:absolute;top:-6px;right:-6px;border:none;background:#e74c3c;color:#fff;
+                  border-radius:50%;width:20px;height:20px;font-size:13px;cursor:pointer;line-height:1;">✕</button>
+              </div>`
+            ).join('');
+
+            contentEl.innerHTML = `
+              <textarea class="form-control mb-2" style="font-size:14px;" rows="3">${currentText}</textarea>
+              <div class="edit-thumbs-wrap mb-2" style="display:flex;flex-wrap:wrap;gap:4px;">${thumbsHtml}</div>
+              <div class="mb-2">
+                <label style="font-size:13px;color:#65676b;">Add more images:</label>
+                <input type="file" class="form-control form-control-sm mt-1 edit-new-images" accept="image/*" multiple>
+              </div>
+              <div class="d-flex gap-2">
+                <button class="btn btn-sm btn-primary save-post-edit-btn">Save</button>
+                <button class="btn btn-sm btn-secondary cancel-post-edit-btn">Cancel</button>
+              </div>`;
+
+            if (imagesArea) imagesArea.style.display = 'none';
+
+            // Remove existing image
+            contentEl.querySelectorAll('.remove-img-btn').forEach(btn => {
+              btn.addEventListener('click', () => {
+                const idx = parseInt(btn.dataset.idx);
+                keepFilenames.splice(idx, 1);
+                btn.closest('[data-fn]').remove();
+                // Re-index remaining buttons
+                contentEl.querySelectorAll('.remove-img-btn').forEach((b, i) => b.dataset.idx = i);
+              });
+            });
+
+            contentEl.querySelector('.save-post-edit-btn').addEventListener('click', async () => {
+              const newText = contentEl.querySelector('textarea').value.trim();
+              if (!newText) return;
+              const fd = new FormData();
+              fd.append('content', newText);
+              fd.append('keep_images', JSON.stringify(keepFilenames));
+              const newImgs = contentEl.querySelector('.edit-new-images').files;
+              for (const f of newImgs) fd.append('images', f);
+              const r = await fetch(`/edit_post/${postId}`, {method:'POST', body:fd});
+              const d = await r.json();
+              if (d.success) {
+                contentEl.innerHTML = d.content;
+                // update image area
+                const newFilenames = d.images.map(url => url.split('/uploads/')[1]).filter(Boolean);
+                card.dataset.imageFilenames = JSON.stringify(newFilenames);
+                if (imagesArea) {
+                  imagesArea.style.display = '';
+                  const newImgHtml = buildImagesHtml(d.images);
+                  if (newImgHtml) {
+                    imagesArea.outerHTML && imagesArea.insertAdjacentHTML('afterend', newImgHtml);
+                    imagesArea.remove();
+                  } else {
+                    imagesArea.innerHTML = '';
+                    imagesArea.style.display = 'none';
+                  }
+                }
+              }
+            });
+
+            contentEl.querySelector('.cancel-post-edit-btn').addEventListener('click', () => {
+              contentEl.innerHTML = currentText;
+              if (imagesArea) imagesArea.style.display = '';
+            });
+          });
+        }
+
+        const deletePostBtn = card.querySelector('.delete-post-btn');
+        if (deletePostBtn) {
+          deletePostBtn.addEventListener('click', async () => {
+            menuDrop && menuDrop.classList.remove('open');
+            if (!confirm('Delete this post?')) return;
+            const r = await fetch(`/delete_post/${postId}`, {method:'POST'});
+            const d = await r.json();
+            if (d.success) { card.remove(); }
+          });
+        }
+      }
+
+
+      let _lastNotifCount = 0;
+
+      // Notifications: fetch and populate dropdown
+      async function fetchNotifications() {
+        try {
+          const res = await fetch('/notifications');
+          if (!res.ok) {
+            console.error('Failed fetching notifications', res.status);
+            return;
+          }
+          const data = await res.json();
+          const notifList = document.getElementById('notif-list');
+          const notifCount = document.getElementById('notif-count');
+
+          notifList.innerHTML = '';
+          if (!data || data.length === 0) {
+            notifList.innerHTML = '<li><span class="dropdown-item text-muted">No new notifications</span></li>';
+            notifCount.textContent = '0';
+            _lastNotifCount = 0;
+            return;
+          }
+
+          // Play ting sound on new notification
+          if (data.length > _lastNotifCount) {
+            const snd = document.getElementById('likeSound'); // reuse existing audio tag, or use ting
+            const ting = new Audio('/static/sounds/ting.mp3');
+            ting.play().catch(()=>{});
+          }
+          _lastNotifCount = data.length;
+
+          notifCount.textContent = data.length;
+          data.forEach(n => {
+            const li = document.createElement('li');
+            const href = n.link || '#';
+            li.innerHTML = `<a class="dropdown-item" href="${href}">${n.message}<div class="small text-muted">${n.time||''}</div></a>`;
+            notifList.appendChild(li);
+          });
+
+          // add link to view all
+          const sep = document.createElement('li');
+          sep.innerHTML = '<hr class="dropdown-divider">';
+          notifList.appendChild(sep);
+          const allLi = document.createElement('li');
+          allLi.innerHTML = `<a class="dropdown-item text-center text-primary" href="/notifications_page">View all notifications</a>`;
+          notifList.appendChild(allLi);
+        } catch (err) {
+          console.error('Notifications error', err);
+        }
+      }
+
+      document.addEventListener('DOMContentLoaded',()=>{
+        // If URL has #post-123, show all posts tab so the post is visible
+        const hash = window.location.hash;
+        if (hash && hash.startsWith('#post-')) {
+          renderPosts(allPostsData);
+          const userBtn2 = document.getElementById('userPostsBtn');
+          const allBtn2 = document.getElementById('allPostsBtn');
+          allBtn2.classList.add('active-btn'); allBtn2.classList.remove('inactive-btn');
+          userBtn2.classList.remove('active-btn'); userBtn2.classList.add('inactive-btn');
+          setTimeout(() => {
+            const target = document.querySelector(hash);
+            if (target) {
+              target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              target.style.outline = '3px solid #0d6efd';
+              target.style.boxShadow = '0 0 0 4px rgba(13,110,253,.25)';
+              setTimeout(() => {
+                target.style.outline = '';
+                target.style.boxShadow = '';
+              }, 3000);
+            }
+          }, 200);
+        } else {
+          renderPosts(userPostsData);
+        }
+
+        const userBtn = document.getElementById('userPostsBtn');
+        const allBtn = document.getElementById('allPostsBtn');
+
+        userBtn.addEventListener('click',()=>{
+          // Change button styles FIRST for immediate feedback
+          userBtn.classList.add('active-btn'); userBtn.classList.remove('inactive-btn');
+          allBtn.classList.remove('active-btn'); allBtn.classList.add('inactive-btn');
+          // Force reflow to ensure immediate visual update
+          void userBtn.offsetWidth;
+          // Then render posts
+          renderPosts(userPostsData);
+        });
+        allBtn.addEventListener('click',()=>{
+          // Change button styles FIRST for immediate feedback
+          allBtn.classList.add('active-btn'); allBtn.classList.remove('inactive-btn');
+          userBtn.classList.remove('active-btn'); userBtn.classList.add('inactive-btn');
+          // Force reflow to ensure immediate visual update
+          void allBtn.offsetWidth;
+          // Then render posts
+          renderPosts(allPostsData);
+        });
+
+        // initial load notifications
+        fetchNotifications();
+        // periodic refresh (adjust as desired)
+        setInterval(fetchNotifications, 15000);
+      });
+
+      /* ---------------- Lightbox ---------------- */
+      (function(){
+        const lb=document.getElementById('globalLightbox');
+        const lbImg=document.getElementById('lbImage');
+        const lbPrev=document.getElementById('lbPrev');
+        const lbNext=document.getElementById('lbNext');
+        const lbBack=document.getElementById('lbBack');
+
+        window.lbImages=[];
+        window.lbIndex=0;
+
+        function showLB(){
+          lb.classList.add('active');
+          lb.style.display='flex';
+          lb.setAttribute('aria-hidden','false');
+          lbImg.src=window.lbImages[window.lbIndex]||'';
+        }
+        function hideLB(){
+          lb.classList.remove('active');
+          lb.style.display='none';
+          lb.setAttribute('aria-hidden','true');
+        }
+
+        window.openLightbox=function(images,startIndex=0){
+          window.lbImages=Array.isArray(images)?images.slice():[];
+          window.lbIndex=startIndex||0;
+          showLB();
+        };
+
+        window.closeLightbox=function(){hideLB();};
+
+        lbPrev.addEventListener('click',()=>{
+          window.lbIndex=(window.lbIndex-1+window.lbImages.length)%window.lbImages.length;
+          lbImg.src=window.lbImages[window.lbIndex];
+        });
+        lbNext.addEventListener('click',()=>{
+          window.lbIndex=(window.lbIndex+1)%window.lbImages.length;
+          lbImg.src=window.lbImages[window.lbIndex];
+        });
+        lbBack.addEventListener('click',()=>{
+          hideLB();
+          const top=document.getElementById('postsContainer').offsetTop-80;
+          window.scrollTo({top,behavior:'smooth'});
+        });
+
+        lb.addEventListener('click',e=>{if(e.target===lb)hideLB();});
+      })();
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  
+  <!-- Global CSRF token for all fetch requests -->
+  <script>
+    const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+    const originalFetch = window.fetch;
+    window.fetch = function(...args) {
+      const [resource, config] = args;
+      const headers = config && config.headers || {};
+      headers['X-CSRFToken'] = csrfToken;
+      return originalFetch(resource, { ...config, headers });
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,189 @@
+<!-- profile_summary.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>Profile Summary</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <style>
+    .profile-card {
+      min-height: 400px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+    
+    /* Responsive Styles */
+    @media (max-width: 768px) {
+      .container {
+        padding-top: 20px;
+        padding-left: 15px;
+        padding-right: 15px;
+        padding-bottom: 80px;
+      }
+      h2 {
+        font-size: 1.5rem;
+      }
+      .profile-circle {
+        width: 80px;
+        height: 80px;
+        font-size: 30px;
+      }
+      .profile-card {
+        padding: 15px;
+        min-height: auto;
+      }
+      
+      /* Mobile bottom navigation */
+      .mobile-bottom-nav {
+        display: flex;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: white;
+        box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+        z-index: 1100;
+        padding: 8px 0;
+      }
+      
+      .mobile-bottom-nav .nav-link {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        font-size: 11px;
+        color: #666;
+        padding: 5px 10px;
+        text-decoration: none;
+      }
+      
+      .mobile-bottom-nav .nav-link i {
+        font-size: 20px;
+        margin-bottom: 2px;
+      }
+      
+      .mobile-bottom-nav .nav-link.active {
+        color: #0d6efd;
+      }
+    }
+    
+    @media (min-width: 769px) {
+      .mobile-bottom-nav {
+        display: none;
+      }
+    }
+
+    @media (max-width: 480px) {
+      h2 {
+        font-size: 1.3rem;
+      }
+      .profile-circle {
+        width: 60px;
+        height: 60px;
+        font-size: 24px;
+      }
+      .card-body {
+        padding: 12px;
+      }
+      .btn {
+        padding: 6px 12px;
+        font-size: 13px;
+      }
+    }
+
+    .profile-circle {
+      width: 100px;
+      height: 100px;
+      font-size: 40px;
+      margin: 0 auto 15px auto;
+    }
+    .btn-small {
+      padding: 0.25rem 0.5rem;
+      font-size: 0.8rem;
+      border-radius: 0.25rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container mt-5">
+    <h2 class="mb-4 text-center">Profile Summary</h2>
+
+    <div class="card p-3 text-center profile-card">
+        <!-- Name -->
+        <h3 class="mt-2">{{ current_user.full_name or "No name yet" }}</h3>
+
+        <!-- Profile circle -->
+        <center>
+          {% if current_user.photo %}
+            <img src="{{ url_for('static', filename='uploads/' ~ current_user.photo) }}"
+                alt="Profile Photo" class="rounded-circle mb-3" width="100" height="100">
+          {% else %}
+            <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center profile-circle">
+              {{ (current_user.full_name[0] if current_user.full_name else 'Y') | upper }}
+            </div>
+          {% endif %}
+        </center> 
+        <!-- Education and Area from select.html (session override) -->
+        <p class="text-muted mb-3">
+          Education: {{ session.get('user_education', current_user.education) or "Not selected" }} |
+          Field: {{ session.get('selected_field', current_user.area) or "Not selected" }}
+        </p>
+
+        <!-- Other profile info -->
+        <p>{{ current_user.phone or "" }}</p>
+        <p>{{ current_user.address or "" }}</p>
+        <p>{{ current_user.skills or "" }}</p>
+
+        <div class="d-flex justify-content-center mt-3">
+          <!-- Edit profile button -->
+          <a href="{{ url_for('edit_profile') }}" class="btn btn-secondary btn-small me-2">✏ Edit Profile</a>
+
+          <!-- Go to home button -->
+          <a href="{{ url_for('home') }}" class="btn btn-primary btn-small">🏠 Go to Home</a>
+        </div>
+
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  
+  <!-- Global CSRF token for all fetch requests -->
+  <script>
+    const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+    const originalFetch = window.fetch;
+    window.fetch = function(...args) {
+      const [resource, config] = args;
+      const headers = config && config.headers || {};
+      headers['X-CSRFToken'] = csrfToken;
+      return originalFetch(resource, { ...config, headers });
+    };
+  </script>
+
+  <!-- Mobile Bottom Navigation -->
+  <div class="mobile-bottom-nav">
+    <a class="nav-link" href="{{ url_for('home') }}">
+      <i class="fa-solid fa-house"></i>
+      <span>Home</span>
+    </a>
+    <a class="nav-link" href="{{ url_for('jobs_home') }}">
+      <i class="fa-solid fa-briefcase"></i>
+      <span>Jobs</span>
+    </a>
+    <a class="nav-link" href="{{ url_for('post_page') }}">
+      <i class="fa-solid fa-plus-square"></i>
+      <span>Post</span>
+    </a>
+    <a class="nav-link" href="{{ url_for('notifications_page') }}">
+      <i class="fa-solid fa-bell"></i>
+      <span>Alerts</span>
+    </a>
+    <a class="nav-link active" href="{{ url_for('profile') }}">
+      <i class="fa-solid fa-user"></i>
+      <span>Profile</span>
+    </a>
+  </div>
+</body>
+</html>
+
+

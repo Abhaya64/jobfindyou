@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>Sign In Page</title>
+
+<!-- Bootstrap & Font Awesome via CDN -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+
+<!-- Optional external CSS (you can keep or remove) -->
+<link rel="stylesheet" href="style.css"/>
+<link rel="stylesheet" href="responsive.css"/>
+
+<style>
+body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', Verdana, sans-serif;
+    background: url("{{ url_for('static', filename='images/jobs2.avif') }}") no-repeat center center fixed;
+    background-size: cover;
+    height: 100vh;
+    display: flex;
+}
+
+/* Left side: form */
+.left {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-left: 40px;
+}
+
+form {
+    width: 380px;
+    background: rgba(255,255,255,0.95);
+    padding: 40px 30px;
+    border-radius: 15px;
+    box-shadow: 0px 8px 25px rgba(0,0,0,0.2);
+}
+
+form h2 {
+    text-align: center;
+    margin-bottom: 25px;
+    color: #333;
+}
+
+label {
+    font-weight: bold;
+    color: #555;
+    margin-bottom: 5px;
+    display: block;
+}
+
+/* Icon Input */
+.icon-input {
+    position: relative;
+    margin-bottom: 15px;
+}
+
+.icon-input i {
+    position: absolute;
+    top: 50%;
+    left: 12px;
+    transform: translateY(0%);
+    color: #777;
+    font-size: 18px;
+    pointer-events: none;
+}
+
+.icon-input input {
+    width: 100%;
+    padding: 12px 15px;
+    padding-left: 45px;
+    font-size: 16px;
+    border: 1px solid #ccc;
+    border-radius: 10px;
+    outline: none;
+    transition: 0.3s;
+}
+
+.icon-input input:focus {
+    border-color: #667eea;
+    box-shadow: 0 0 8px rgba(102, 126, 234, 0.6);
+}
+
+.validation-message {
+    font-size: 14px;
+    margin-bottom: 15px;
+    padding: 10px;
+    background: #f5f5f5;
+    border-radius: 10px;
+}
+
+.validation-message i {
+    margin-right: 8px;
+}
+
+/* Button styling */
+button {
+    width: 100%;
+    height: 50px;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    font-size: 18px;
+    font-weight: bold;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(0,0,0,0.2);
+}
+
+/* Right side content */
+.right {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px;
+    text-align: center;
+}
+
+.right div {
+    background: rgba(0,0,0,0.5);
+    padding: 30px;
+    border-radius: 15px;
+}
+
+.right h1 {
+    color: #FFD700;
+    font-weight: bold;
+    font-size: 48px;
+    margin-bottom: 20px;
+}
+
+.right p {
+    color: #FFFFFF;
+    font-size: 20px;
+    line-height: 1.5;
+}
+
+/* Mobile Responsive - Only apply on small screens */
+@media (max-width: 768px) {
+    body {
+        height: auto;
+        min-height: 100vh;
+        flex-direction: column;
+    }
+    
+    .left {
+        padding: 20px;
+        order: 2;
+    }
+    
+    .right {
+        padding: 20px;
+        order: 1;
+        min-height: 180px;
+    }
+    
+    form {
+        width: 100%;
+        max-width: 380px;
+        padding: 30px 20px;
+    }
+    
+    .right h1 {
+        font-size: 28px;
+    }
+    
+    .right p {
+        font-size: 14px;
+    }
+}
+
+@media (max-width: 480px) {
+    .left {
+        padding: 15px;
+    }
+    
+    form {
+        padding: 20px 15px;
+    }
+    
+    form h2 {
+        font-size: 22px;
+        margin-bottom: 20px;
+    }
+    
+    .icon-input input {
+        padding: 10px 12px;
+        padding-left: 38px;
+        font-size: 14px;
+    }
+    
+    .icon-input i {
+        font-size: 14px;
+        left: 10px;
+    }
+    
+    button {
+        height: 45px;
+        font-size: 16px;
+    }
+    
+    .validation-message {
+        font-size: 12px;
+        padding: 8px;
+    }
+    
+    .right h1 {
+        font-size: 22px;
+    }
+    
+    .right p {
+        font-size: 12px;
+    }
+    
+    .right div {
+        padding: 20px;
+    }
+}
+</style>
+</head>
+<body>
+  <!-- Left Side: Form -->
+  <div class="left">
+    <form method="POST" action="{{ url_for('login') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+      <h2><i class="fas fa-user-circle"></i> Sign In</h2>
+      
+      <div class="icon-input">
+        <i class="fas fa-user"></i>
+        <label for="iname">Username</label>
+        <input type="text" id="iname" name="username" placeholder="Enter your username" value="{{ current_user.username if current_user.is_authenticated else '' }}">
+      </div>
+      
+      <div class="icon-input">
+        <i class="fas fa-lock" onclick="toggleLoginPassword()" style="cursor:pointer;"></i>
+        <label for="pass">Password</label>
+        <input type="password" id="pass" name="password" placeholder="Enter your password" onkeyup="checkPassword(this)">
+      </div>
+      <div class="form-check mb-3">
+        <input type="checkbox" class="form-check-input" id="showPassword" onchange="toggleLoginPassword()">
+        <label class="form-check-label" for="showPassword">Show Password</label>
+      </div>
+      <div>
+        
+        {% if login_failed %}
+          <a href="{{ url_for('forgot_password') }}" class="text-primary">Forgot Password?</a>
+        {% endif %}
+
+      </div>
+      <div id="password-msg" class="validation-message">
+        <div id="rule-length"><i class="fas fa-times" style="color:red;"></i> At least 8 characters</div>
+        <div id="rule-upper"><i class="fas fa-times" style="color:red;"></i> 1 uppercase letter</div>
+        <div id="rule-lower"><i class="fas fa-times" style="color:red;"></i> 1 lowercase letter</div>
+        <div id="rule-number"><i class="fas fa-times" style="color:red;"></i> 1 number</div>
+        <div id="rule-special"><i class="fas fa-times" style="color:red;"></i> 1 special character</div>
+      </div>
+      
+      <div>
+        <button type="submit">Login</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Right Side: Content -->
+  <div class="right">
+    <div>
+      <h1>JobFindYou.com</h1>
+      <p>Find your dream job and connect with top employers. Explore opportunities, enhance your skills, and grow your career with us.</p>
+    </div>
+  </div>
+
+  <script>
+    function checkPassword(input) {
+      const value = input.value;
+
+      // Rule elements
+      const lengthRule = document.getElementById('rule-length');
+      const upperRule = document.getElementById('rule-upper');
+      const lowerRule = document.getElementById('rule-lower');
+      const numberRule = document.getElementById('rule-number');
+      const specialRule = document.getElementById('rule-special');
+
+      // Regex patterns
+      const minLength = /.{8,}/;
+      const upper = /[A-Z]/;
+      const lower = /[a-z]/;
+      const number = /[0-9]/;
+      const special = /[!@#$%^&*(),.?":{}|<>]/;
+
+      // Helper function to update rule
+      function updateRule(el, condition) {
+        const icon = el.querySelector('i');
+        if(condition) {
+          icon.className = 'fas fa-check';
+          icon.style.color = 'green';
+        } else {
+          icon.className = 'fas fa-times';
+          icon.style.color = 'red';
+        }
+      }
+
+      updateRule(lengthRule, minLength.test(value));
+      updateRule(upperRule, upper.test(value));
+      updateRule(lowerRule, lower.test(value));
+      updateRule(numberRule, number.test(value));
+      updateRule(specialRule, special.test(value));
+
+      // Input border color
+      if(minLength.test(value) && upper.test(value) && lower.test(value) && number.test(value) && special.test(value)) {
+        input.style.borderColor = "#667eea";
+      } else {
+        input.style.borderColor = "red";
+      }
+    }
+
+    function goToSelect(e){
+        e.preventDefault(); // prevent form from submitting
+        window.location.href = "{{ url_for('select') }}"; // ✅ correct Flask way
+    }
+    
+    function toggleLoginPassword() {
+        const input = document.getElementById('pass');
+        const checkbox = document.getElementById('showPassword');
+        const icon = document.querySelector('.icon-input i.fa-lock, .icon-input i.fa-lock-open');
+        
+        // Toggle based on current state
+        if (input.type === "password") {
+            // Show password - unlocked icon
+            input.type = "text";
+            checkbox.checked = true;
+            if (icon) icon.className = "fas fa-lock-open";
+        } else {
+            // Hide password - locked icon  
+            input.type = "password";
+            checkbox.checked = false;
+            if (icon) icon.className = "fas fa-lock";
+        }
+    }
+  </script>
+  
+  <!-- Global CSRF token for all fetch requests -->
+  <script>
+    const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+    const originalFetch = window.fetch;
+    window.fetch = function(...args) {
+      const [resource, config] = args;
+      const headers = config && config.headers || {};
+      headers['X-CSRFToken'] = csrfToken;
+      return originalFetch(resource, { ...config, headers });
+    };
+  </script>
+
+</body>
+</html>

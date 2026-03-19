@@ -1,0 +1,834 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>JobPlatform — Home</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+      :root{
+        --brand-1: #0d6efd;
+        --brand-2: #0056b3;
+        --card-radius: 16px;
+      }
+      html,body{height:100%;font-family: 'Poppins', sans-serif; background: #f0f4f9;}
+      main{padding-top: 100px; max-width: 1400px; margin: auto;}
+
+      /* Fixed hamburger */
+      .sidebar-toggle{
+        position: fixed;top: 16px;left: 16px;z-index: 1080;
+        width:44px;height:44px;border-radius:50%;
+        display:flex;align-items:center;justify-content:center;
+        background: linear-gradient(135deg, #f0f2f5, #e4e6eb);
+        color:#050505;border:none;
+        box-shadow:0 2px 4px rgba(0,0,0,0.1), 0 4px 8px rgba(0,0,0,0.1);
+        transition: all 0.2s ease;
+        cursor: pointer;
+      }
+      .sidebar-toggle:hover{
+        background: linear-gradient(135deg, #e4e6eb, #d8dadf);
+        box-shadow:0 3px 6px rgba(0,0,0,0.15), 0 6px 12px rgba(0,0,0,0.1);
+        transform: scale(1.05);
+      }
+      .sidebar-toggle:active{
+        transform: scale(0.95);
+      }
+      .sidebar-toggle.open{
+        background: #e4e6eb;
+        transform: rotate(90deg);
+      }
+
+      /* Navbar */
+      .main-navbar{background: white;box-shadow:0 6px 24px rgba(0,0,0,.08)}
+      .navbar-brand{color:var(--brand-1);font-weight:700;font-size:26px; margin-left: 15px;}
+      .nav-link{color:#333!important;font-weight:600;margin:0 12px;font-size:18px;transition:color .2s}
+      .nav-link:hover{color:var(--brand-1)!important}
+      .nav-link.active{color: var(--brand-1) !important;} /* Home active by default */
+
+      /* Hero */
+      .hero{
+        background:linear-gradient(135deg,#ffffff,#f6f9ff);
+        border-radius:20px;padding:60px;text-align:center;
+        box-shadow:0 6px 22px rgba(0,0,0,.06);
+      }
+      .hero h1{font-weight:800;font-size:40px;color:#222; letter-spacing:1px;}
+      .hero p{color:#555;font-size:18px;line-height:1.6;}
+
+      /* Post composer */
+      .post-card{background:#fff;border-radius:var(--card-radius);padding:24px;box-shadow:0 6px 20px rgba(0,0,0,.05)}
+      .post-avatar{width:56px;height:56px;border-radius:50%;background:var(--brand-1);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:20px;}
+
+      /* Posts */
+      .feed-card{border-radius:var(--card-radius);margin-bottom:20px;box-shadow:0 4px 16px rgba(0,0,0,.05)}
+      .feed-card .meta{font-size:14px;color:#666}
+
+      .btn-pill{border-radius:999px;transition: all .3s ease;}
+      .btn-pill:hover{box-shadow:0 0 12px rgba(13,110,253,.5);transform:scale(1.05);}
+
+      /* Mobile-specific styles - Social Media Look */
+      @media (max-width: 991px) {
+        /* Mobile sidebar - half screen */
+        .offcanvas-start {
+          width: 50% !important;
+          max-width: 300px;
+          min-width: 200px;
+        }
+        
+        /* Prevent page scroll on mobile */
+        html, body {
+          height: 100%;
+          overflow: hidden !important;
+          position: fixed;
+          width: 100%;
+        }
+        
+        /* Main content scrollable but container fixed */
+        main {
+          height: 100vh;
+          overflow-y: auto;
+          overflow-x: hidden;
+          padding-top: 70px !important;
+          padding-bottom: 70px;
+          -webkit-overflow-scrolling: touch;
+        }
+        
+        /* Mobile navbar - fixed bottom like social apps */
+        .mobile-navbar {
+          position: fixed;
+          bottom: 0;
+          left: 0;
+          right: 0;
+          top: auto !important;
+          z-index: 1030;
+          background: white;
+          box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+          padding: 8px 0;
+        }
+        
+        .mobile-navbar .navbar-brand {
+          display: none;
+        }
+        
+        .mobile-nav-items {
+          display: flex;
+          justify-content: space-around;
+          width: 100%;
+        }
+        
+        .mobile-nav-items .nav-link {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          font-size: 11px;
+          padding: 5px 10px;
+          margin: 0;
+          color: #666;
+        }
+        
+        .mobile-nav-items .nav-link i {
+          font-size: 20px;
+          margin-bottom: 3px;
+        }
+        
+        .mobile-nav-items .nav-link.active {
+          color: var(--brand-1) !important;
+        }
+        
+        /* Hide desktop navbar on mobile */
+        .desktop-navbar {
+          display: none !important;
+        }
+        
+        /* Mobile header */
+        .mobile-header {
+          display: flex !important;
+          position: fixed;
+          top: 0;
+          left: 0;
+          right: 0;
+          z-index: 1029;
+          background: white;
+          padding: 12px 16px;
+          box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+          align-items: center;
+          justify-content: space-between;
+        }
+        
+        .mobile-header .brand {
+          font-size: 20px;
+          font-weight: 700;
+          color: var(--brand-1);
+        }
+        
+        .mobile-header .header-actions {
+          display: flex;
+          gap: 15px;
+        }
+        
+        .mobile-header .header-actions a {
+          position: relative;
+          color: #333;
+        }
+        
+        .mobile-header .header-actions i {
+          font-size: 20px;
+          color: #333;
+        }
+        
+        /* Mobile sidebar toggle */
+        .sidebar-toggle {
+          top: 10px !important;
+          left: 10px !important;
+          width: 40px !important;
+          height: 40px !important;
+          background: linear-gradient(135deg, #f0f2f5, #e4e6eb) !important;
+          color: #050505 !important;
+          box-shadow: 0 2px 4px rgba(0,0,0,0.1) !important;
+        }
+        
+        .sidebar-toggle:hover {
+          background: linear-gradient(135deg, #e4e6eb, #d8dadf) !important;
+        }
+        
+        /* Hero section for mobile */
+        .hero {
+          padding: 20px !important;
+          margin-bottom: 15px !important;
+          border-radius: 12px !important;
+        }
+        
+        .hero h1 {
+          font-size: 22px !important;
+        }
+        
+        .hero p {
+          font-size: 14px !important;
+        }
+        
+        /* Post card mobile */
+        .post-card {
+          padding: 15px !important;
+          border-radius: 12px !important;
+          margin-bottom: 15px !important;
+        }
+        
+        .post-avatar {
+          width: 40px !important;
+          height: 40px !important;
+          font-size: 16px !important;
+        }
+        
+        /* Hide the Go to Posts button, show bottom nav instead */
+        .posts-link-btn {
+          display: none;
+        }
+        
+        /* Mobile-friendly cards */
+        .feed-card {
+          border-radius: 12px !important;
+          margin-bottom: 12px !important;
+        }
+        
+        /* Notification badge mobile */
+        .mobile-notif-badge {
+          position: absolute;
+          top: -8px;
+          right: -8px;
+          width: 16px;
+          height: 16px;
+          background: #dc3545;
+          color: white;
+          border-radius: 50%;
+          font-size: 9px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+        
+        /* Mobile header link styling */
+        .mobile-header .header-actions a {
+          position: relative;
+          color: #333;
+          text-decoration: none;
+        }
+        
+        .mobile-header .header-actions a:hover {
+          color: #0d6efd;
+        }
+        
+        .mobile-header .header-actions i {
+          font-size: 20px;
+          color: #333;
+        }
+        
+        /* Sidebar styling - Facebook style */
+        .offcanvas-body .list-group-item {
+          padding: 12px 16px;
+          font-size: 15px;
+          border-radius: 8px;
+          margin: 2px 8px;
+          border: none;
+          background: transparent;
+          color: #050505;
+          font-weight: 500;
+          transition: background 0.2s ease;
+        }
+        
+        .offcanvas-body .list-group-item:hover {
+          background: #f0f2f5;
+          color: #050505;
+        }
+        
+        .offcanvas-body .list-group-item.active {
+          background: #e7f3ff;
+          color: #1877f2;
+          font-weight: 600;
+        }
+        
+        .offcanvas-body .list-group-item i {
+          width: 24px;
+          color: #606770;
+        }
+        
+        .offcanvas-body .list-group-item:hover i,
+        .offcanvas-body .list-group-item.active i {
+          color: inherit;
+        }
+        
+        /* Facebook-style sidebar */
+        @media (min-width: 992px) {
+          #sidebarMenu .offcanvas-body {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1), 0 8px 16px rgba(0, 0, 0, 0.1);
+            padding: 8px;
+          }
+        }
+      }
+      
+      /* Show mobile header only on mobile */
+      .mobile-header {
+        display: none;
+      }
+      
+      /* Desktop styles - sidebar hidden by default, toggle on click */
+      @media (min-width: 992px) {
+        .mobile-navbar {
+          display: none !important;
+        }
+        
+        /* Sidebar hidden by default on desktop - faster transition */
+        #sidebarMenu {
+          visibility: hidden;
+          opacity: 0;
+          transition: visibility 0.15s, opacity 0.15s;
+        }
+        
+        #sidebarMenu.show {
+          visibility: visible;
+          opacity: 1;
+        }
+        
+        /* Show sidebar when toggled */
+        #sidebarMenu.show,
+        #sidebarMenu.offcanvas.show {
+          transform: translateX(0) !important;
+        }
+        
+        /* Position sidebar on desktop */
+        #sidebarMenu {
+          position: fixed !important;
+          top: 80px !important;
+          left: 20px !important;
+          width: 200px !important;
+          z-index: 1050;
+          transform: translateX(-100%);
+          transition: transform 0.15s ease;
+        }
+        
+        #sidebarMenu .offcanvas-header {
+          display: none !important;
+        }
+        
+        #sidebarMenu .offcanvas-body {
+          padding: 10px;
+          background: white;
+          border-radius: 12px;
+          box-shadow: 0 1px 2px rgba(0,0,0,0.1), 0 8px 16px rgba(0,0,0,0.15);
+        }
+        
+        /* Add margin to main content when sidebar is shown */
+        main.sidebar-open {
+          margin-left: 230px;
+        }
+        
+        /* Click outside to close sidebar */
+        #sidebarMenu.show ~ .sidebar-backdrop {
+          display: block;
+        }
+        
+        .sidebar-backdrop {
+          display: none;
+          position: fixed;
+          top: 0;
+          left: 0;
+          right: 0;
+          bottom: 0;
+          z-index: 1040;
+          background: transparent;
+        }
+      }
+
+      /* Glowing effect for clicked items */
+      .glow {
+          color: var(--brand-1) !important;
+          text-shadow: 0 0 8px var(--brand-1), 0 0 12px var(--brand-1);
+          font-weight: 700;
+    }
+    .nav-link.gray {
+          color: #666 !important; /* gray color for inactive Home */
+          text-shadow: none !important;
+      }
+
+      .list-group-item:hover, .nav-link:hover {color: var(--brand-1) !important; text-shadow: 0 0 6px var(--brand-1);}
+    </style>
+  </head>
+  <body>
+
+    <!-- Mobile Header (visible only on mobile) -->
+    <div class="mobile-header">
+      <button id="sidebarToggleMobile" class="sidebar-toggle" data-bs-toggle="offcanvas" data-bs-target="#sidebarMenu" style="position: static; width: 40px; height: 40px;">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+      <span class="brand">JobPlatform</span>
+      <div class="header-actions">
+        <a href="{{ url_for('notifications_page') }}" style="position: relative;">
+          <i class="fa-solid fa-bell"></i>
+          <span id="notifCountMobile" class="mobile-notif-badge">0</span>
+        </a>
+        <a href="{{ url_for('profile') }}">
+          <i class="fa-solid fa-user"></i>
+        </a>
+      </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="offcanvas offcanvas-start mobile-sidebar" tabindex="-1" id="sidebarMenu">
+      <div class="offcanvas-header bg-primary text-white">
+        <h5 class="offcanvas-title">Menu</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
+      </div>
+      <div class="offcanvas-body">
+        <div class="list-group list-group-flush">
+          <a href="{{ url_for('profile') }}" class="list-group-item list-group-item-action {% if active_page=='profile' %}active{% endif %}">
+            <i class="fa-solid fa-user me-2"></i> Profile
+          </a>
+
+          <a href="{{ url_for('jobs_home') }}" class="list-group-item list-group-item-action {% if active_page == 'jobs' %}active{% endif %}">
+            <i class="fa-solid fa-briefcase me-2"></i> Jobs
+          </a>
+          <a href="{{ url_for('learnings') }}" class="list-group-item list-group-item-action {% if active_page == 'learnings' %}active{% endif %}">
+            <i class="fa-solid fa-book me-2"></i> Learnings
+          </a>
+          <a href="{{ url_for('notifications_page') }}" class="list-group-item list-group-item-action">
+            <i class="fa-solid fa-bell me-2"></i> Notifications
+          </a>
+          <a href="{{ url_for('post_page') }}" class="list-group-item list-group-item-action">
+            <i class="fa-solid fa-newspaper me-2"></i> Posts
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navbar (Desktop) -->
+    <nav class="navbar main-navbar navbar-expand-lg fixed-top desktop-navbar">
+      <div class="container justify-content-center">
+        <!-- Hamburger Menu (left side) -->
+        <button class="sidebar-toggle me-3" data-bs-toggle="offcanvas" data-bs-target="#sidebarMenu" style="position: relative; top: 0; left: 0; transform: none; width: 40px; height: 40px;">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+        <a class="navbar-brand" href="#">JobPlatform</a>
+        <div class="collapse navbar-collapse justify-content-center" id="navbarNav">
+          <ul class="navbar-nav">
+            <li class="nav-item">
+              <a class="nav-link active" id="homeLink" href="#" onclick="showView('home')">Home</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link {% if active_page=='about' %}active glow{% endif %}" href="{{ url_for('about') }}">About Us</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link {% if active_page=='contact' %}active glow{% endif %}" href="{{ url_for('contact') }}">Contact</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link position-relative" href="{{ url_for('notifications_page') }}">
+                <i class="fa-solid fa-bell"></i>
+                <span id="notifCount" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 0.6rem;">0</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+    <audio id="notifSound" src="/static/sounds/ting.mp3"></audio>
+    <main class="container">
+
+    <script>
+      const notifCountElem = document.getElementById('notifCount');
+      const notifCountMobileElem = document.getElementById('notifCountMobile');
+      const notifSound = document.getElementById('notifSound');
+
+      let lastCount = 0;
+
+      async function fetchNotifications() {
+        try {
+          const res = await fetch('/notifications');
+          const data = await res.json();
+          const count = data.length;
+
+          // Update both desktop and mobile notification counts
+          if (notifCountElem) notifCountElem.innerText = count;
+          if (notifCountMobileElem) notifCountMobileElem.innerText = count;
+
+          if (count > lastCount) {
+            notifSound.play();  // play ting sound
+          }
+          lastCount = count;
+        } catch (err) {
+          console.error('Error fetching notifications', err);
+        }
+      }
+
+      // Poll every 10 seconds
+      setInterval(fetchNotifications, 10000);
+      fetchNotifications(); // initial fetch
+
+    </script>
+      <!-- HOME -->
+      <section id="homeView">
+        <div class="hero mb-5">
+          <h1>Welcome to <span style="color:var(--brand-1)">JobPlatform</span></h1>
+          <p>Your gateway to jobs, opportunities, and learning — explore everything with one click.</p>
+        </div>
+
+        <div class="text-center mb-4">
+          <p class="text-muted">Click on <i class="fa-solid fa-bars"></i> (top-left) to see <strong>Profile, Jobs, Learnings</strong>.</p>
+        </div>
+
+      <!-- POSTS FEED -->
+      <div class="col-lg-10 col-md-12 mx-auto">
+        <div class="post-card mb-5">
+          <div class="d-flex align-items-start gap-3">
+            {% if current_user.is_authenticated and current_user.photo %}
+              <img src="{{ url_for('static', filename='uploads/' ~ current_user.photo) }}" 
+                alt="Profile" class="user-photo rounded-circle" style="width:40px; height:40px;">
+            {% else %}
+              <div class="user-icon">Y</div>
+            {% endif %}
+
+            <div style="flex:1">
+              <!-- Flask form -->
+              <form id="postForm" method="POST" action="{{ url_for('post_page') }}" enctype="multipart/form-data">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                <textarea id="postContent" name="content" class="form-control mb-2" rows="4" placeholder="Share Job Vacancies or Updates..." required></textarea>
+                
+                <!-- Multiple files input -->
+                <input type="file" id="postImages" name="images" accept="image/*" class="form-control mb-2" multiple>
+                
+                <!-- Preview container -->
+                <div id="previewContainer" class="d-flex flex-wrap gap-2 mb-2"></div>
+                
+              </form>
+              <script>
+                const postImagesInput = document.getElementById('postImages');
+                const previewContainer = document.getElementById('previewContainer');
+
+                // Keep track of selected files
+                let selectedFiles = [];
+
+                postImagesInput.addEventListener('change', (e) => {
+                  const files = Array.from(e.target.files);
+
+                  files.forEach(file => {
+                    const reader = new FileReader();
+                    reader.onload = function(event) {
+                      const wrapper = document.createElement('div');
+                      wrapper.style.position = 'relative';
+                      wrapper.style.width = '80px';
+                      wrapper.style.height = '80px';
+
+                      const img = document.createElement('img');
+                      img.src = event.target.result;
+                      img.style.width = '100%';
+                      img.style.height = '100%';
+                      img.style.objectFit = 'cover';
+                      img.style.borderRadius = '6px';
+                      wrapper.appendChild(img);
+
+                      const removeBtn = document.createElement('span');
+                      removeBtn.innerHTML = '&times;';
+                      removeBtn.style.position = 'absolute';
+                      removeBtn.style.top = '0';
+                      removeBtn.style.right = '0';
+                      removeBtn.style.background = 'rgba(255,0,0,0.8)';
+                      removeBtn.style.color = '#fff';
+                      removeBtn.style.fontWeight = '700';
+                      removeBtn.style.padding = '2px 6px';
+                      removeBtn.style.cursor = 'pointer';
+                      removeBtn.style.borderRadius = '0 6px 0 6px';
+                      wrapper.appendChild(removeBtn);
+
+                      removeBtn.addEventListener('click', () => {
+                        selectedFiles = selectedFiles.filter(f => f !== file);
+                        wrapper.remove();
+                        updateInputFiles();
+                      });
+
+                      previewContainer.appendChild(wrapper);
+                    }
+                    reader.readAsDataURL(file);
+                  });
+
+                  selectedFiles.push(...files);
+                  updateInputFiles();
+                });
+
+                function updateInputFiles() {
+                  // Clear existing files in input and set selectedFiles
+                  const dataTransfer = new DataTransfer();
+                  selectedFiles.forEach(f => dataTransfer.items.add(f));
+                  postImagesInput.files = dataTransfer.files;
+                }
+              </script>
+              <!-- Image preview -->
+              <div id="imagePreviewWrapper" style="display:none; position:relative; width:80px; height:80px; margin-bottom:10px;">
+                <img id="imagePreview" src="#" alt="Image Preview" style="width:100%; height:100%; object-fit:cover; border-radius:8px;">
+                <button id="removeImageBtn" type="button" style="
+                    position:absolute;
+                    top:-6px;
+                    right:-6px;
+                    background:#ff4d4f;
+                    border:none;
+                    color:white;
+                    border-radius:50%;
+                    width:20px;
+                    height:20px;
+                    font-size:14px;
+                    line-height:20px;
+                    cursor:pointer;
+                    padding:0;
+                ">&times;</button>
+              </div>
+
+              <!-- Visible Post button triggers form -->
+              <div class="d-flex justify-content-end mt-3">
+                <button id="postBtnFake" class="btn btn-primary btn-pill btn-lg" disabled>Post</button>
+              </div>
+              <script>
+                document.addEventListener('DOMContentLoaded', () => {
+                  const postBtnFake = document.getElementById('postBtnFake');
+                  const postForm = document.getElementById('postForm');
+                  const postContent = document.getElementById('postContent');
+                  const postImages = document.getElementById('postImages');
+
+                  function updatePostBtnState() {
+                    const hasText = postContent.value.trim().length > 0;
+                    const hasImage = postImages.files.length > 0;
+                    postBtnFake.disabled = !(hasText || hasImage);
+                  }
+
+                  // Watch for changes in textarea and file input
+                  postContent.addEventListener('input', updatePostBtnState);
+                  postImages.addEventListener('change', updatePostBtnState);
+
+                  // Trigger form submit when fake Post button is clicked
+                  postBtnFake.addEventListener('click', () => {
+                    postForm.submit();
+                  });
+
+                  // Initialize state on page load
+                  updatePostBtnState();
+                });
+              </script>
+            </div>
+          </div>
+        </div>
+        <div class="text-center mb-5">
+          <a href="{{ url_for('post_page') }}" class="btn btn-secondary btn-pill btn-lg" style="color: white; background-color: green;">
+            Go to Posts
+          </a>
+          <br>
+          <br>
+        </div>
+
+      </div>
+   </main>
+
+    <!-- Mobile Bottom Navigation (visible only on mobile) -->
+    <nav class="navbar mobile-navbar fixed-bottom">
+      <div class="container">
+        <div class="mobile-nav-items">
+          <a class="nav-link active" href="{{ url_for('home') }}">
+            <i class="fa-solid fa-house"></i>
+            <span>Home</span>
+          </a>
+          <a class="nav-link" href="{{ url_for('jobs_home') }}">
+            <i class="fa-solid fa-briefcase"></i>
+            <span>Jobs</span>
+          </a>
+          <a class="nav-link" href="{{ url_for('post_page') }}">
+            <i class="fa-solid fa-plus-square"></i>
+            <span>Post</span>
+          </a>
+          <a class="nav-link" href="{{ url_for('notifications_page') }}">
+            <i class="fa-solid fa-bell"></i>
+            <span>Alerts</span>
+          </a>
+          <a class="nav-link" href="{{ url_for('profile') }}">
+            <i class="fa-solid fa-user"></i>
+            <span>Profile</span>
+          </a>
+        </div>
+      </div>
+    </nav>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+      const postForm = document.getElementById('postForm');
+      const postBtnFake = document.getElementById('postBtnFake');
+      const postContent = document.getElementById('postContent');
+      const postImage = document.getElementById('postImage');
+      const imagePreview = document.getElementById('imagePreview');
+
+      function updatePostButton() {
+        const hasContent = postContent.value.trim().length > 0;
+        const hasFile = postImage.files.length > 0;
+        postBtnFake.disabled = !(hasContent || hasFile);
+      }
+
+      postContent.addEventListener('input', updatePostButton);
+      const imagePreviewWrapper = document.getElementById('imagePreviewWrapper');
+      const removeImageBtn = document.getElementById('removeImageBtn');
+
+      postImage.addEventListener('change', function() {
+        const file = postImage.files[0];
+        if(file){
+          imagePreview.src = URL.createObjectURL(file);
+          imagePreviewWrapper.style.display = 'block';
+        } else {
+          imagePreview.src = '#';
+          imagePreviewWrapper.style.display = 'none';
+        }
+        updatePostButton();
+      });
+
+      // Remove image when cross clicked
+      removeImageBtn.addEventListener('click', function() {
+        postImage.value = ''; // Clear file input
+        imagePreview.src = '#';
+        imagePreviewWrapper.style.display = 'none';
+        updatePostButton();
+      });
+
+
+      // Submit hidden form when fake button clicked
+      postBtnFake.addEventListener('click', () => {
+        postForm.submit();
+      });
+
+      // Sidebar toggle - works on both mobile and desktop
+      const sidebarToggle = document.getElementById('sidebarToggleMobile');
+      const offcanvasEl = document.getElementById('sidebarMenu');
+      const mainContent = document.querySelector('main');
+      
+      // Toggle sidebar on click
+      sidebarToggle.addEventListener('click', function() {
+        if (window.innerWidth >= 992) {
+          // Desktop: manually toggle class
+          const isOpen = offcanvasEl.classList.contains('show');
+          if (isOpen) {
+            closeSidebar();
+          } else {
+            openSidebar();
+          }
+        }
+      });
+      
+      function openSidebar() {
+        offcanvasEl.classList.add('show');
+        mainContent.classList.add('sidebar-open');
+        sidebarToggle.classList.add('open');
+      }
+      
+      function closeSidebar() {
+        offcanvasEl.classList.remove('show');
+        mainContent.classList.remove('sidebar-open');
+        sidebarToggle.classList.remove('open');
+      }
+      
+      // Close sidebar when clicking anywhere on desktop
+      document.addEventListener('click', function(e) {
+        if (window.innerWidth >= 992) {
+          if (offcanvasEl.classList.contains('show')) {
+            // Check if click is outside sidebar and not on the toggle button
+            if (!offcanvasEl.contains(e.target) && !sidebarToggle.contains(e.target)) {
+              closeSidebar();
+            }
+          }
+        }
+      });
+      
+      // Also close when pressing Escape key
+      document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && window.innerWidth >= 992) {
+          if (offcanvasEl.classList.contains('show')) {
+            closeSidebar();
+          }
+        }
+      });
+      
+      offcanvasEl.addEventListener('show.bs.offcanvas', () => sidebarToggle.classList.add('open'));
+      offcanvasEl.addEventListener('hidden.bs.offcanvas', () => sidebarToggle.classList.remove('open'));
+
+      // Navbar glow
+      document.addEventListener('DOMContentLoaded', () => {
+        const homeLink = document.getElementById('homeLink');
+        const navLinks = document.querySelectorAll('.nav-link');
+        homeLink.classList.add('glow');
+
+        navLinks.forEach(link => {
+          link.addEventListener('click', function() {
+            navLinks.forEach(l => l.classList.remove('glow'));
+            if(this === homeLink){
+              homeLink.classList.add('glow');
+              homeLink.classList.remove('gray');
+            } else {
+              this.classList.add('glow');
+              homeLink.classList.remove('glow');
+              homeLink.classList.add('gray');
+            }
+          });
+        });
+      });
+    </script>
+  
+  <!-- Global CSRF token for all fetch requests -->
+  <script>
+    const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+    const originalFetch = window.fetch;
+    window.fetch = function(...args) {
+      const [resource, config] = args;
+      const headers = config && config.headers || {};
+      headers['X-CSRFToken'] = csrfToken;
+      return originalFetch(resource, { ...config, headers });
+    };
+  </script>
+</body>
+</html>
