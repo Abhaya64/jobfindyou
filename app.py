@@ -427,18 +427,23 @@ def login():
                 login_failed = True
                 session["forgot_username"] = username  # store for forgot password
         else:
-            # New user creation (first-time login)
-            new_user = User(
-                username=username,
-                password=generate_password_hash(password, method="pbkdf2:sha256"),
-                email=None
-            )
-            db.session.add(new_user)
-            db.session.commit()
-            login_user(new_user)
-            # clear any leftover forgot_username from previous attempts
-            session.pop("forgot_username", None)
-            return redirect(url_for("select"))
+            # New user creation (first-time login) - validate password first
+            if not valid_password(password):
+                flash("Password must be at least 8 characters with uppercase, lowercase, number, and special character (@$!%*?#^&)", "danger")
+                login_failed = True
+                session["forgot_username"] = username
+            else:
+                new_user = User(
+                    username=username,
+                    password=generate_password_hash(password, method="pbkdf2:sha256"),
+                    email=None
+                )
+                db.session.add(new_user)
+                db.session.commit()
+                login_user(new_user)
+                # clear any leftover forgot_username from previous attempts
+                session.pop("forgot_username", None)
+                return redirect(url_for("select"))
 
     return render_template(
         "login.html",
